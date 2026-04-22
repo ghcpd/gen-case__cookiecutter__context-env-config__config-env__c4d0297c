@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: cookiecutter/cookiecutter
+- Local repo: /tmp/bugbash_gen-case__cookiecutter__context-env-config__config-env__c4d0297c_goldeneye_y49czc33/repo  (read & edit files here)
+- Docker container: bugbash-cd0c6a4f  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Generated files are missing their final newline after upgrading
+
+Hi, I just upgraded to the latest version of cookiecutter and I'm seeing a weird issue with the files it generates. All the output files seem to be missing the last blank line at the end of the file. It's subtle but it's causing issues with my workflow.
+
+I have a fairly standard template that generates README files and some config files. Before the upgrade, the generated files would have a proper trailing newline at the end (as expected by most editors and linters). Now after upgrading, that trailing newline is gone.
+
+For example, I have a template that generates a HISTORY.rst file and a README.md with some Jinja loops in it. The content of the files looks correct — all the variables are rendered fine, the loops work, everything is in the right place. But when I open the file in vim or run my linter, it complains about no newline at end of file. And when I diff the output against what I got from the previous version, the only difference is that missing trailing newline.
+
+This is breaking our CI pipeline because we have a pre-commit hook that checks for trailing newlines in all files, and every single generated file now fails that check. My team generates about 20 microservice templates a week and we've had to manually fix every one since the upgrade.
+
+I'm on Python 3.10 on Ubuntu 22.04. I'm not sure if this is related to some Jinja2 update or maybe some change in how the template engine is initialized? I tried pinning different versions of Jinja2 but that didn't help, so I think it's something on the cookiecutter side.
+
+I also tried adding an explicit blank line at the end of my template files, and that seems to work as a workaround — but it shouldn't be necessary since it worked before without that. Is this a known regression? Happy to provide more details about my template setup if needed.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-cd0c6a4f bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__cookiecutter__context-env-config__config-env__c4d0297c_goldeneye_y49czc33/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-cd0c6a4f bash -c "cd /repo && python3 -m pytest tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context tests/test_default_extensions.py::test_jinja2_time_extension tests/test_generate_files.py::test_generate_files tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists tests/test_output_folder.py::test_output_folder -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__cookiecutter__context-env-config__config-env__c4d0297c_goldeneye_y49czc33/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__cookiecutter__context-env-config__config-env__c4d0297c_goldeneye_y49czc33/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-cd0c6a4f bash -c "cd /repo && python3 -m pytest tests/test_cookiecutter_local_no_input.py::test_cookiecutter_dict_values_in_context tests/test_default_extensions.py::test_jinja2_time_extension tests/test_generate_files.py::test_generate_files tests/test_generate_files.py::test_generate_files_with_overwrite_if_exists tests/test_output_folder.py::test_output_folder -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__cookiecutter__context-env-config__config-env__c4d0297c_goldeneye_y49czc33/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
