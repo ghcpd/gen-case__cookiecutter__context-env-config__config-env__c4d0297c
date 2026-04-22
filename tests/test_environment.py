@@ -24,3 +24,17 @@ def test_env_should_come_with_default_extensions() -> None:
     assert 'cookiecutter.extensions.SlugifyExtension' in env.extensions
     assert 'cookiecutter.extensions.TimeExtension' in env.extensions
     assert 'cookiecutter.extensions.UUIDExtension' in env.extensions
+
+
+def test_env_should_keep_trailing_newline_by_default() -> None:
+    """Verify historical trailing-newline preservation remains the default."""
+    env = StrictEnvironment()
+
+    assert env.keep_trailing_newline is True
+
+
+def test_env_should_allow_context_to_disable_trailing_newline() -> None:
+    """Verify context can still opt back into Jinja's default stripping behavior."""
+    env = StrictEnvironment(context={'cookiecutter': {'_keep_trailing_newline': False}})
+
+    assert env.keep_trailing_newline is False

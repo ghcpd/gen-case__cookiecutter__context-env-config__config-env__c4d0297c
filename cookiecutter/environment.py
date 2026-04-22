@@ -142,8 +142,9 @@ class StrictEnvironment(ExtensionLoaderMixin, Environment):
         context = kwargs.get('context') or {}
         cc_ctx = context.get('cookiecutter', {})
 
-        # Allow context to override keep_trailing_newline
         if '_keep_trailing_newline' in cc_ctx:
             kwargs.setdefault('keep_trailing_newline', cc_ctx['_keep_trailing_newline'])
+        else:
+            kwargs.setdefault('keep_trailing_newline', True)
 
         super().__init__(undefined=StrictUndefined, **kwargs)
