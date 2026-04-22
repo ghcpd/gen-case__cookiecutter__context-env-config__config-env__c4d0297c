@@ -142,8 +142,10 @@ class StrictEnvironment(ExtensionLoaderMixin, Environment):
         context = kwargs.get('context') or {}
         cc_ctx = context.get('cookiecutter', {})
 
-        # Allow context to override keep_trailing_newline
+        # Preserve trailing newlines by default (expected by editors/linters).
+        # Allow context to override via _keep_trailing_newline.
+        kwargs.setdefault('keep_trailing_newline', True)
         if '_keep_trailing_newline' in cc_ctx:
-            kwargs.setdefault('keep_trailing_newline', cc_ctx['_keep_trailing_newline'])
+            kwargs['keep_trailing_newline'] = cc_ctx['_keep_trailing_newline']
 
         super().__init__(undefined=StrictUndefined, **kwargs)
